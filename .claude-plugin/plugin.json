@@ -1,0 +1,11 @@
+{
+  "name": "feature-pipeline",
+  "version": "0.1.0",
+  "description": "Portable end-to-end AI feature delivery pipeline (7 skills + deterministic review verifier + portable guardrails).",
+  "author": {
+    "name": "Hiep Le Hoai Nghia"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks.json"
+}

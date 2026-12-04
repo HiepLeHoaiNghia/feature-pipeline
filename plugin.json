@@ -1,0 +1,7 @@
+{
+  "name": "feature-pipeline",
+  "version": "0.1.0",
+  "description": "Portable end-to-end AI feature delivery pipeline (7 skills + CLI verifier + guardrails) for any coding agent.",
+  "skills": "skills",
+  "hooks": "hooks.json"
+}

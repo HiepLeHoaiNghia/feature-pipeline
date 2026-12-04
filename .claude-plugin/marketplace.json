@@ -1,0 +1,14 @@
+{
+  "name": "feature-pipeline-marketplace",
+  "owner": {
+    "name": "Hiep Le Hoai Nghia"
+  },
+  "plugins": [
+    {
+      "name": "feature-pipeline",
+      "source": "./",
+      "description": "Portable end-to-end AI feature delivery pipeline (7 skills + deterministic verifier + portable guardrails).",
+      "version": "0.1.0"
+    }
+  ]
+}

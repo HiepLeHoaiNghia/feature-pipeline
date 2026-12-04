@@ -1,0 +1,51 @@
+{
+  "name": "feature-pipeline",
+  "version": "0.1.0",
+  "description": "Portable AI Feature Delivery Pipeline, Multi-Provider Skill Installer & Mechanical Guardrails (Claude Code, Codex, Cursor, Gemini CLI, Antigravity, omp)",
+  "license": "MIT",
+  "author": "Hiep Le Hoai Nghia",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HiepLeHoaiNghia/feature-pipeline.git"
+  },
+  "homepage": "https://github.com/HiepLeHoaiNghia/feature-pipeline#readme",
+  "bugs": {
+    "url": "https://github.com/HiepLeHoaiNghia/feature-pipeline/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "workflow",
+    "guardrails",
+    "code-review",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "antigravity"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "feature-pipeline": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "hooks",
+    "hooks.json",
+    "plugin.json",
+    ".claude-plugin",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "setup": "node bin/cli.mjs setup",
+    "check": "node bin/cli.mjs setup --check"
+  }
+}

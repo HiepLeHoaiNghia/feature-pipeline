@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "layered-review/gate-artifact/1.0.0",
+  "title": "Review gate artifact",
+  "description": "Output of one review stage (SCHEMA_VERSION 1.0.0). Unknown extra fields are allowed (forward compatible).",
+  "type": "object",
+  "required": ["schemaVersion", "gate", "tool", "decision", "criticals", "warnings", "excluded", "runAt"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "gate": {
+      "type": "string",
+      "description": "Stage gate identifier.",
+      "enum": [
+        "stage-3.0-correctness-security",
+        "stage-3.1-rule-compliance",
+        "stage-3.2-spec-ac",
+        "stage-3.3-design-impact"
+      ]
+    },
+    "tool": { "type": "string", "description": "Reviewer or model identifier that produced this artifact." },
+    "decision": { "type": "string", "enum": ["PASS", "REQUEST_CHANGES", "BLOCKED"] },
+    "criticals": { "type": "array", "items": { "$ref": "#/definitions/finding" } },
+    "warnings": { "type": "array", "items": { "$ref": "#/definitions/finding" } },
+    "excluded": {
+      "type": "array",
+      "description": "Findings considered and excluded, or dropped by citation verification, with the reason.",
+      "items": { "type": "object", "required": ["reason"], "properties": { "reason": { "type": "string" } } }
+    },
+    "runAt": { "type": "string", "format": "date-time" }
+  },
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "required": ["item", "description", "line", "provenance", "citationVerified"],
+      "properties": {
+        "item": { "type": "string", "description": "Short title of the defect or rule." },
+        "description": { "type": "string" },
+        "file": { "type": "string", "description": "Path relative to the repo root. Optional for non-file-specific findings." },
+        "line": { "type": "number", "description": "1-based line number; 0 when not line-specific." },
+        "provenance": {
+          "type": "string",
+          "enum": ["EXTRACTED", "INFERRED", "AMBIGUOUS"],
+          "description": "EXTRACTED: read directly from a literal line/symbol. INFERRED: reasoning/architectural lead. AMBIGUOUS: multiple readings."
+        },
+        "citationVerified": {
+          "type": "boolean",
+          "description": "True when verified against the file at the reviewed head (overwritten by scripts/verify-findings.mjs when run)."
+        },
+        "quote": { "type": "string", "description": "Exact verbatim text cited at file:line; allows re-anchoring if lines shifted." }
+      }
+    }
+  }
+}
