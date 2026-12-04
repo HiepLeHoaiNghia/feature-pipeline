@@ -194,6 +194,14 @@ Drop directly into GitHub Actions to block stale docs on PRs:
 
 ---
 
+## Optional Accelerators
+
+All 7 skills work **out of the box with zero external tools** — when no code-graph MCP is present, `co-brainstorm`, `plan-and-living-doc`, and `layered-review` automatically fall back to direct file search (`Grep`/`Read`).
+
+- **CodeGraph MCP (Optional — Recommended for Large Monorepos):** If you work on a large multi-module codebase, installing a CodeGraph MCP server (`codegraph_explore`) unlocks faster multi-hop caller/callee tracing and deeper blast-radius analysis in `layered-review` (`design-impact`), `plan-and-living-doc`, and `co-brainstorm`. Nothing breaks without it.
+
+---
+
 ## Rule Maintenance & Tests
 
 - Rule evolution & dogfood lessons: [`docs/rule-changelog.md`](docs/rule-changelog.md)

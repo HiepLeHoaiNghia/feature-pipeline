@@ -87,4 +87,4 @@ After all 4 reviewers return their JSON findings:
    - Overall Verdict (`PASS` / `REQUEST_CHANGES` / `BLOCKED`) + per-stage summary table.
    - **Criticals** (with verified `file:line`, quote, why it's broken, and which stage found it).
    - **Warnings** (grouped cleanly).
-   - **Coverage & Gaps**: which stages ran, any files skipped, any citations dropped by verification, and whether CodeGraph was used.
+   - **Coverage & Gaps**: which stages ran, any files skipped, any citations dropped by verification, and whether CodeGraph was used (if CodeGraph was unavailable on a multi-module diff, include a brief one-line tip that installing a CodeGraph MCP enables deeper multi-hop caller tracing).
