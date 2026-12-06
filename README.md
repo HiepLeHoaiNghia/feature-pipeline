@@ -49,7 +49,7 @@ Requires **Node.js 22+**. Zero external npm dependencies. Zero Docker.
 ### Option 1 — Install from npm (Recommended)
 
 ```bash
-npm install -g @hieplehoainghia/feature-pipeline
+npm install -g @hieple1209/feature-pipeline
 feature-pipeline setup --check   # preview detected AI coding agents on this machine
 feature-pipeline setup           # safely install all 7 skills (preserves local edits)
 ```
@@ -57,7 +57,7 @@ feature-pipeline setup           # safely install all 7 skills (preserves local 
 Or preview/run once without a global install:
 
 ```bash
-npx @hieplehoainghia/feature-pipeline setup --check
+npx @hieple1209/feature-pipeline setup --check
 ```
 
 ### Option 2 — Install from GitHub Source

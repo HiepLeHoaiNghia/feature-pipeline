@@ -1,5 +1,5 @@
 {
-  "name": "@hieplehoainghia/feature-pipeline",
+  "name": "@hieple1209/feature-pipeline",
   "version": "0.1.0",
   "description": "Deterministic Node.js review-citation verifier, git pre-commit guardrails, doc freshness checker & 7 portable skills for AI coding agents",
   "license": "MIT",
