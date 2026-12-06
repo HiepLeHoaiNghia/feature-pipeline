@@ -22,7 +22,7 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Publishes @hieplehoainghia/feature-pipeline to npm when release-please cuts a release.
+  # Publishes @hieple1209/feature-pipeline to npm when release-please cuts a release.
   # Requires repository secret NPM_TOKEN.
   publish:
     needs: release-please
