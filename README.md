@@ -2,9 +2,9 @@
 
 # feature-pipeline
 
-**Stop letting AI coding agents guess specs, skip tests, hallucinate review citations, or commit to `main`.**
+**Deterministic Node.js verifier that catches hallucinated `file:line` AI code-review citations, blocks `main` commits, and detects stale docs — paired with 7 composable skills.**
 
-Portable end-to-end delivery pipeline, 7 composable skills, and deterministic Node.js guardrails — works across **Claude Code**, **Codex**, **Cursor**, **Gemini CLI / Antigravity**, **omp**, and any `.agents/skills` host.
+Zero-dependency CLI guardrails + portable delivery workflow for **Claude Code**, **Codex**, **Cursor**, **Gemini CLI / Antigravity**, **omp**, and any `.agents/skills` host.
 
 [![CI](https://github.com/HiepLeHoaiNghia/feature-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/HiepLeHoaiNghia/feature-pipeline/actions/workflows/ci.yml)
 ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-3fb950?style=flat-square)
@@ -17,6 +17,8 @@ Portable end-to-end delivery pipeline, 7 composable skills, and deterministic No
 <p align="center">
   <img src="docs/assets/demo-cli.gif" alt="feature-pipeline live CLI demo: multi-provider setup, pre-commit guardrail blocking main, living-doc drift check, and deterministic review citation verifier" width="100%" />
 </p>
+
+> **Why I built this:** Prompt-only rules fail silently — AI reviewers still invent `file:line` quotes that don't exist in the diff, and agents still try to commit straight to `main` or skip tests under long context. I moved the critical checks into a 0-dependency Node.js CLI (`verify`, `guard`, `doc-check`) that runs in git hooks and CI with zero background MCP token overhead, and kept the 7 skills modular so you can adopt one piece or the whole pipeline.
 
 ---
 
@@ -44,29 +46,37 @@ Portable end-to-end delivery pipeline, 7 composable skills, and deterministic No
 
 Requires **Node.js 22+**. Zero external npm dependencies. Zero Docker.
 
-### Option 1 — Universal Multi-Provider CLI (Recommended)
+### Option 1 — Install from npm (Recommended)
+
+```bash
+npm install -g @hieplehoainghia/feature-pipeline
+feature-pipeline setup --check   # preview detected AI coding agents on this machine
+feature-pipeline setup           # safely install all 7 skills (preserves local edits)
+```
+
+Or preview/run once without a global install:
+
+```bash
+npx @hieplehoainghia/feature-pipeline setup --check
+```
+
+### Option 2 — Install from GitHub Source
 
 ```bash
 git clone https://github.com/HiepLeHoaiNghia/feature-pipeline.git
 cd feature-pipeline
-node bin/cli.mjs setup --check   # preview detected AI coding agents on this machine
-node bin/cli.mjs setup           # safely install all 7 skills (preserves local edits)
+node bin/cli.mjs setup --check
+node bin/cli.mjs setup
+npm link                         # optional: puts `feature-pipeline` on your PATH
 ```
 
-Link the CLI globally to run `feature-pipeline` from any repository:
-
-```bash
-npm link
-feature-pipeline --help
-```
-
-### Option 2 — Ask Your AI Agent
+### Option 3 — Ask Your AI Agent
 
 Open any coding agent with shell access and paste:
 
-> Install and set up `feature-pipeline` from `https://github.com/HiepLeHoaiNghia/feature-pipeline` by cloning it, running `node bin/cli.mjs setup --check`, and confirming before installing.
+> Install and set up `feature-pipeline` from `https://github.com/HiepLeHoaiNghia/feature-pipeline` (preview detected providers with `--check` first and confirm before installing).
 
-### Option 3 — Project-Local Install or Native Plugin
+### Option 4 — Project-Local Install or Native Plugin
 
 - **Per-project team setup (`.agents/skills` + `.cursor/skills` + optional git pre-commit hook):**
   ```bash
