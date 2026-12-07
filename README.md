@@ -221,6 +221,10 @@ All 7 skills work **out of the box with zero external tools** — when no code-g
 npm test
 ```
 
+## Pro Packs & Commercial Workflows (Optional)
+
+`feature-pipeline` is **100% free and MIT-licensed forever**. Need a zero-downtime DB Migration & Money-Flow Ledger Auditor plus a zero-dependency static security & DDL gate (`check-security-gates.mjs`)? Check out **[Feature Pipeline Pro ($14)](https://buy.polar.sh/polar_cl_GZDUIeDKpO0z9krXgjv6QtFHWL9YicouF6hk84LxavU)** or the **[AI Pro Skills All-Access Bundle ($29)](https://buy.polar.sh/polar_cl_Y5S4infxMZ1Xvbi5OB5AODKtoaKRoluxeTh7x120tmn)** (includes private repo updates).
+
 ## License
 
 [MIT](LICENSE)
