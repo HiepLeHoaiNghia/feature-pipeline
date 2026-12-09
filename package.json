@@ -1,6 +1,6 @@
 {
   "name": "@hieple1209/feature-pipeline",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-dependency deterministic guardrails & PreToolUse hooks for AI coding agents: verify hallucinated file:line reviews, freeze TDD tests, block secret leaks & --no-verify bypasses",
   "license": "MIT",
   "author": "Hiep Le Hoai Nghia",
