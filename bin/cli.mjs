@@ -7,6 +7,12 @@ import { checkDocFreshness } from '../src/doc-check.mjs';
 import { installGitHook, runGuardCheck, uninstallGitHook } from '../src/guard.mjs';
 import { PACKAGE_ROOT, runDisable, runEnable, runSetup } from '../src/install.mjs';
 import { initConfig, loadConfig } from '../src/loop-config.mjs';
+import {
+  evaluatePreToolUse,
+  installPreToolUseHook,
+  uninstallPreToolUseHook,
+} from '../src/policy/pretooluse-hook.mjs';
+import { freezeTestFiles, loadFrozenTests, unfreezeTestFiles } from '../src/policy/tdd-freeze.mjs';
 import { runVerify } from '../src/verify.mjs';
 
 const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
@@ -40,6 +46,16 @@ Usage:
   feature-pipeline guard install [--force]
   feature-pipeline guard uninstall
       Run or install portable mechanical guardrails (protected branch, staged secrets, plan tasks).
+
+  feature-pipeline policy-hook [--mode block|warn]
+  feature-pipeline policy-hook install
+  feature-pipeline policy-hook uninstall
+      Run or install deterministic PreToolUse hooks (secret write gate, TDD frozen tests,
+      self-tamper guard, and quote/heredoc-aware git --no-verify blocker).
+
+  feature-pipeline freeze <file...> | --list
+  feature-pipeline unfreeze <file...> | --all
+      Freeze failing test files after proving RED so AI agents cannot weaken assertions.
 
 Options:
   -h, --help      Show help
@@ -248,6 +264,105 @@ function handleGuard(args) {
   return 2;
 }
 
+function readStdinText() {
+  return new Promise((resolvePromise) => {
+    if (process.stdin.isTTY) {
+      resolvePromise('');
+      return;
+    }
+    const chunks = [];
+    process.stdin.on('data', (c) => chunks.push(c));
+    process.stdin.on('end', () => resolvePromise(Buffer.concat(chunks).toString('utf8')));
+    process.stdin.on('error', () => resolvePromise(''));
+  });
+}
+
+async function handlePolicyHook(args) {
+  const sub = args[0];
+  if (sub === 'install') {
+    const cliPath = join(PACKAGE_ROOT, 'bin', 'cli.mjs');
+    const res = installPreToolUseHook(process.cwd(), { cliPath });
+    if (res.ok) {
+      console.log(
+        res.changed
+          ? `✓ Installed PreToolUse policy hook in ${res.path}`
+          : `✓ PreToolUse policy hook already configured in ${res.path}`,
+      );
+      return 0;
+    }
+    console.error(`✗ ${res.message}`);
+    return 1;
+  }
+
+  if (sub === 'uninstall') {
+    const res = uninstallPreToolUseHook(process.cwd());
+    if (res.ok) {
+      console.log(
+        res.removed
+          ? `✓ Removed PreToolUse policy hook from ${res.path}`
+          : 'No managed PreToolUse policy hook found.',
+      );
+      return 0;
+    }
+    console.error(`✗ ${res.message}`);
+    return 1;
+  }
+
+  const mode = getFlagValue(args, '--mode') || 'block';
+  const raw = (await readStdinText()).trim();
+  if (!raw) return 0;
+
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return 0;
+  }
+
+  const result = evaluatePreToolUse(payload);
+  if (result.pass) return 0;
+
+  for (const v of result.violations) {
+    console.error(`[feature-pipeline:${v.rule}] ${v.message}`);
+  }
+  return mode === 'warn' ? 0 : 2;
+}
+
+function handleFreeze(args) {
+  if (args.includes('--list') || args.length === 0) {
+    const { files } = loadFrozenTests(process.cwd());
+    if (files.length === 0) {
+      console.log('No frozen test files.');
+      return 0;
+    }
+    console.log(`Frozen test files (${files.length}):`);
+    for (const f of files) console.log(`  - ${f.path}`);
+    return 0;
+  }
+
+  const paths = args.filter((a) => !a.startsWith('-'));
+  const res = freezeTestFiles(paths, { cwd: process.cwd() });
+  for (const p of res.added) console.log(`✓ Frozen test: ${p}`);
+  for (const m of res.missing) console.error(`✗ File not found: ${m}`);
+  return res.missing.length > 0 && res.added.length === 0 ? 1 : 0;
+}
+
+function handleUnfreeze(args) {
+  const all = args.includes('--all');
+  const paths = args.filter((a) => !a.startsWith('-'));
+  if (!all && paths.length === 0) {
+    console.error('Usage: feature-pipeline unfreeze <file...> | --all');
+    return 2;
+  }
+  const res = unfreezeTestFiles(paths, { cwd: process.cwd(), all });
+  if (res.removed.length === 0) {
+    console.log('No matching frozen test files found.');
+  } else {
+    for (const p of res.removed) console.log(`✓ Unfrozen test: ${p}`);
+  }
+  return 0;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const cmd = args[0];
@@ -269,6 +384,9 @@ async function main() {
   else if (cmd === 'doc-check') code = handleDocCheck(args.slice(1));
   else if (cmd === 'loop-config') code = handleLoopConfig(args.slice(1));
   else if (cmd === 'guard') code = handleGuard(args.slice(1));
+  else if (cmd === 'policy-hook') code = await handlePolicyHook(args.slice(1));
+  else if (cmd === 'freeze') code = handleFreeze(args.slice(1));
+  else if (cmd === 'unfreeze') code = handleUnfreeze(args.slice(1));
   else {
     console.error(`Unknown command: ${cmd}\n`);
     printHelp();
