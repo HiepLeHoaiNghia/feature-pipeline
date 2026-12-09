@@ -2,15 +2,33 @@
 
 # feature-pipeline
 
-**Deterministic Node.js verifier that catches hallucinated `file:line` AI code-review citations, blocks `main` commits, and detects stale docs — paired with 7 composable skills.**
+**Zero-dependency deterministic guardrails & `PreToolUse` hooks for AI coding agents — stop Claude Code / Cursor from faking tests, leaking secrets, bypassing `--no-verify`, or hallucinating `file:line` code-review citations.**
 
-Zero-dependency CLI guardrails + portable delivery workflow for **Claude Code**, **Codex**, **Cursor**, **Gemini CLI / Antigravity**, **omp**, and any `.agents/skills` host.
+Portable Node.js CLI + 7 composable workflow skills for **Claude Code**, **Codex**, **Cursor**, **Gemini CLI / Antigravity**, **omp**, and any `.agents/skills` host.
 
 [![CI](https://github.com/HiepLeHoaiNghia/feature-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/HiepLeHoaiNghia/feature-pipeline/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@hieple1209/feature-pipeline.svg?style=flat-square)](https://www.npmjs.com/package/@hieple1209/feature-pipeline)
 ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-3fb950?style=flat-square)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-388bfd?style=flat-square)
 ![7 Composable Skills](https://img.shields.io/badge/skills-7%20modular-d29922?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/license-MIT-8b949e?style=flat-square)
+
+<p>
+  <a href="#install-under-1-minute"><strong>Install (1 min)</strong></a> &nbsp;·&nbsp;
+  <a href="#deterministic-pretooluse-policy-hooks-claude-code--agents">PreToolUse Hooks</a> &nbsp;·&nbsp;
+  <a href="#cli--mechanical-guardrails-works-in-hooks--ci">Citation Verifier</a> &nbsp;·&nbsp;
+  <a href="#how-it-compares">How It Compares</a> &nbsp;·&nbsp;
+  <a href="https://github.com/HiepLeHoaiNghia/deciboard">Companion: Deciboard</a>
+</p>
+
+<p>
+  <sub>
+    <strong>English</strong> &nbsp;·&nbsp;
+    <a href="docs/readme/README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
+    <a href="docs/readme/README.ja.md">日本語</a> &nbsp;·&nbsp;
+    <a href="docs/readme/README.vi.md">Tiếng Việt</a>
+  </sub>
+</p>
 
 </div>
 
@@ -176,6 +194,42 @@ guard:
 
 ---
 
+## Deterministic `PreToolUse` Policy Hooks (Claude Code & Agents)
+
+Instructions written only in `CLAUDE.md` fail silently under long context or subagent delegation. `feature-pipeline policy-hook` runs as a **0-dependency deterministic `PreToolUse` hook** (exit code `2` blocks execution before the tool runs) with quote- and heredoc-aware shell parsing so prose and Markdown tables never false-fire:
+
+| Guardrail | Tool Intercepted | What It Enforces |
+|---|---|---|
+| **`write-secret-gate`** | `Write` / `Edit` / `MultiEdit` | Scans incoming content (provider keys + Shannon-entropy assignments, ignoring placeholders) and blocks leaks **before** they touch disk |
+| **`tdd-frozen-test`** | `Write` / `Edit` / `MultiEdit` | Locks failing test files inside `.git/feature-pipeline/frozen-tests.json` (zero `git status` noise) so AI agents cannot weaken or delete assertions to turn tests green |
+| **`hooks-self-tamper-guard`** | `Write` / `Edit` / `Bash` | Blocks agents from modifying `.git/hooks/pre-commit`, `.claude/settings*.json`, or the frozen-test manifest (human override: `FP_ALLOW_HOOK_EDIT=1`) |
+| **`dangerous-git-bypass`** | `Bash` | Blocks real `git commit --no-verify` / `-n`, `git push --no-verify`, and force-pushes to protected branches — while never false-firing on commit messages or heredocs |
+
+```bash
+# Install project-local PreToolUse hook into .claude/settings.local.json (preserves existing hooks)
+feature-pipeline policy-hook install
+
+# Freeze a failing reproduction test after proving RED (keeps git status clean)
+feature-pipeline freeze tests/checkout.test.mjs
+feature-pipeline freeze --list
+feature-pipeline unfreeze tests/checkout.test.mjs   # or --all
+
+# Remove only the feature-pipeline hook entry
+feature-pipeline policy-hook uninstall
+```
+
+### How It Compares
+
+| Capability | Prompt-only `CLAUDE.md` | Generic security hooks (e.g. `rm -rf` blockers) | Dependency scanners (`Open Code Review` / `CodeGate`) | **`feature-pipeline`** |
+|---|---|---|---|---|
+| Hard-enforces rules outside prompt context | No | Yes | CI only | **Yes (`PreToolUse` + git hook + CI)** |
+| Stops AI from editing/weakening failing tests (`freeze`) | No | No | No | **Yes** |
+| Catches hallucinated `file:line` AI code-review quotes | No | No | Packages only | **Yes (V1–V9 deterministic verifier)** |
+| Quote & heredoc-aware shell check (no prose false positives) | N/A | Often regex-only | N/A | **Yes (`liveShellText`)** |
+| External runtime dependencies | 0 | Varies | Python / Node deps | **0 npm dependencies** |
+
+---
+
 ## CLI & Mechanical Guardrails (Works in Hooks & CI)
 
 Because the guardrails are a zero-dependency CLI (not locked to a single IDE's MCP server), you can enforce them identically across **every AI agent, git pre-commit hook, and CI pipeline**:
@@ -220,6 +274,10 @@ All 7 skills work **out of the box with zero external tools** — when no code-g
 ```bash
 npm test
 ```
+
+## Related Open-Source Tools
+
+- **[Deciboard](https://github.com/HiepLeHoaiNghia/deciboard)** — Local visual decision board & MCP server for AI coding agents: preview live UI/DOM changes on your real running app and diff architecture/ERD diagrams side by side before your agent writes code.
 
 ## Pro Packs & Commercial Workflows (Optional)
 

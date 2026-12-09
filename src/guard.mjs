@@ -3,17 +3,9 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSy
 import { join, resolve } from 'node:path';
 
 import { loadConfig } from './loop-config.mjs';
+import { scanText } from './policy/secret-scan.mjs';
 
 const HOOK_MARKER = '# managed-by: feature-pipeline';
-
-const SECRET_PATTERNS = [
-  { name: 'Private Key', regex: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/ },
-  { name: 'AWS Access Key', regex: /\bAKIA[0-9A-Z]{16}\b/ },
-  { name: 'GitHub PAT', regex: /\b(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,})\b/ },
-  { name: 'Anthropic API Key', regex: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/ },
-  { name: 'OpenAI API Key', regex: /\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b/ },
-  { name: 'Slack Token', regex: /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/ },
-];
 
 function git(repoRoot, args) {
   try {
@@ -52,10 +44,9 @@ export function scanStagedSecrets(repoRoot) {
     }
     if (!line.startsWith('+') || line.startsWith('+++')) continue;
     const added = line.slice(1);
-    for (const pat of SECRET_PATTERNS) {
-      if (pat.regex.test(added)) {
-        findings.push({ file: currentFile, pattern: pat.name });
-      }
+    const { findings: hits } = scanText(added);
+    for (const hit of hits) {
+      findings.push({ file: currentFile, pattern: hit.rule, preview: hit.preview });
     }
   }
   return findings;
