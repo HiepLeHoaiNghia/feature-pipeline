@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/HiepLeHoaiNghia/feature-pipeline/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* **policy:** add deterministic PreToolUse guardrails, TDD test freeze & SEO/i18n README ([#7](https://github.com/HiepLeHoaiNghia/feature-pipeline/issues/7)) ([05c3987](https://github.com/HiepLeHoaiNghia/feature-pipeline/commit/05c398799091bb0b452f53bef7d6ef466c9e5235))
+
+
+### Documentation
+
+* add optional Pro Packs section to README ([b59d7c4](https://github.com/HiepLeHoaiNghia/feature-pipeline/commit/b59d7c4a56651fe4078c5ba9334309c0f59b9c5f))
+
 ## [0.2.0](https://github.com/HiepLeHoaiNghia/feature-pipeline/compare/v0.1.0...v0.2.0) (2026-12-06)
 
 
