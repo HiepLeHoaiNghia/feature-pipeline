@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/HiepLeHoaiNghia/feature-pipeline/compare/v0.3.0...v0.3.1) (2026-12-27)
+
+
+### Documentation
+
+* removed paid Pro Packs section from README ([#8](https://github.com/HiepLeHoaiNghia/feature-pipeline/issues/8)) ([197ec7d](https://github.com/HiepLeHoaiNghia/feature-pipeline/commit/197ec7de63dcb421588c998c0006c9e7627b0da0))
+
 ## [0.3.0](https://github.com/HiepLeHoaiNghia/feature-pipeline/compare/v0.2.0...v0.3.0) (2026-12-09)
 
 
