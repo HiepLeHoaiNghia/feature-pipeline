@@ -279,10 +279,6 @@ npm test
 
 - **[Deciboard](https://github.com/HiepLeHoaiNghia/deciboard)** — Local visual decision board & MCP server for AI coding agents: preview live UI/DOM changes on your real running app and diff architecture/ERD diagrams side by side before your agent writes code.
 
-## Pro Packs & Commercial Workflows (Optional)
-
-`feature-pipeline` is **100% free and MIT-licensed forever**. Need a zero-downtime DB Migration & Money-Flow Ledger Auditor plus a zero-dependency static security & DDL gate (`check-security-gates.mjs`)? Check out **[Feature Pipeline Pro ($14)](https://buy.polar.sh/polar_cl_GZDUIeDKpO0z9krXgjv6QtFHWL9YicouF6hk84LxavU)** or the **[AI Pro Skills All-Access Bundle ($29)](https://buy.polar.sh/polar_cl_Y5S4infxMZ1Xvbi5OB5AODKtoaKRoluxeTh7x120tmn)** (includes private repo updates).
-
 ## License
 
 [MIT](LICENSE)
